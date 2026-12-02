@@ -28,7 +28,8 @@ as a 64-bit Media Foundation source.
 
 - Windows 11 build 22000 or newer.
 - A PlayStation 3 Eye camera physically connected over USB.
-- The **Code Laboratories CL-Eye** user-mode driver installed.
+- The [Code Laboratories CL-Eye](https://codelaboratories.com/products/eye/driver/)
+  user-mode driver installed.
 - The DirectShow device named `PS3Eye Camera` registered for 32-bit applications.
 - Administrator permissions to register or remove the virtual camera.
 - The producer must remain running while another application uses the camera.
