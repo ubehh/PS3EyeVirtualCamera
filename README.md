@@ -1,225 +1,220 @@
 # PS3 Eye Virtual Camera
 
-PS3 Eye Virtual Camera convierte una cámara PlayStation 3 Eye conectada por USB
-en una cámara virtual de Windows para aplicaciones como Cámara, Microsoft Teams,
-OBS, Discord, navegadores y otros programas compatibles con Media Foundation.
+PS3 Eye Virtual Camera turns a USB-connected PlayStation 3 Eye camera into a
+Windows virtual camera for applications such as the Windows Camera app,
+Microsoft Teams, OBS, Discord, browsers, and any other application compatible
+with Media Foundation.
 
-No requiere OBS ni crea una fuente de vídeo dentro de una aplicación específica:
-Windows recibe el vídeo mediante una fuente Media Foundation estándar.
+OBS is not required. Windows receives the video through a standard Media
+Foundation camera source.
 
-## Cómo funciona
+## How it works
 
-El proyecto usa tres componentes:
+The project uses three components:
 
-1. **Productor de 32 bits**: captura vídeo desde el filtro DirectShow registrado
-   por el controlador CL-Eye.
-2. **Host de cámara de 64 bits**: carga la fuente Media Foundation nativa.
-3. **Fuente Media Foundation de 64 bits**: publica la cámara ante Windows y
-   comparte los fotogramas con el producto.
+1. **32-bit producer**: captures video from the DirectShow filter registered
+   by the CL-Eye driver.
+2. **64-bit camera host**: loads the native Media Foundation source.
+3. **64-bit Media Foundation source**: publishes the camera to Windows and
+   shares frames with the producer.
 
-Se necesitan procesos separados porque el controlador CL-Eye disponible para
-esta implementación expone un filtro DirectShow de 32 bits, mientras que
-Windows 11 carga la cámara virtual como una fuente Media Foundation de 64 bits.
+Separate processes are required because the CL-Eye driver used by this project
+exposes a 32-bit DirectShow filter, while Windows 11 loads the virtual camera
+as a 64-bit Media Foundation source.
 
-## Requisitos
+## Requirements
 
-### Requisitos obligatorios
+### Mandatory requirements
 
-- Windows 11, compilación 22000 o posterior.
-- Una cámara PS3 Eye físicamente conectada por USB.
-- El controlador de usuario **Code Laboratories CL-Eye** instalado.
-- El dispositivo DirectShow llamado `PS3Eye Camera` registrado para aplicaciones
-  de 32 bits.
-- Permisos de administrador para registrar o eliminar la cámara virtual.
-- El productor debe seguir ejecutándose mientras otra aplicación usa la cámara.
+- Windows 11 build 22000 or newer.
+- A PlayStation 3 Eye camera physically connected over USB.
+- The **Code Laboratories CL-Eye** user-mode driver installed.
+- The DirectShow device named `PS3Eye Camera` registered for 32-bit applications.
+- Administrator permissions to register or remove the virtual camera.
+- The producer must remain running while another application uses the camera.
 
-### Requisitos para compilar
+### Requirements for building
 
 - .NET SDK 10.
-- Visual Studio 2022 con herramientas de compilación C++.
-- Windows SDK compatible con Windows 10/11.
-- Visual C++ para aplicaciones NativeAOT cuando corresponda.
+- Visual Studio 2022 with C++ build tools.
+- A Windows 10/11-compatible Windows SDK.
+- Visual C++ support for NativeAOT applications where applicable.
 
-## Escenarios compatibles
+## Supported scenarios
 
-| Situación | Resultado |
+| Situation | Result |
 | --- | --- |
-| Cámara PS3 Eye conectada y controlador CL-Eye instalado | Captura posible |
-| Productor detenido | La cámara virtual no está disponible |
-| Productor ejecutándose sin aplicación cliente | Cámara publicada, sin consumo activo |
-| Cámara abierta por otra aplicación | El productor puede perder el acceso; cierre esa aplicación |
-| Aplicación de 32 bits seleccionando la cámara | Compatible mediante Media Foundation |
-| Aplicación de 64 bits seleccionando la cámara | Compatible mediante Media Foundation |
-| Inicio automático activado | El productor se inicia al iniciar sesión |
-| Inicio automático desactivado | Debe iniciarse manualmente |
-| Windows iniciándose sin ejecutar el productor | La cámara virtual no aparece |
+| PS3 Eye connected and CL-Eye driver installed | Capture may be available |
+| Producer stopped | The virtual camera is unavailable |
+| Producer running with no client application | Camera published, but not actively consumed |
+| Camera opened by another application | Producer may lose access; close that application |
+| 32-bit application selecting the camera | Compatible through Media Foundation |
+| 64-bit application selecting the camera | Compatible through Media Foundation |
+| Automatic startup enabled | Producer starts when you sign in |
+| Automatic startup disabled | Producer must be started manually |
+| Windows starts while the producer is stopped | The virtual camera does not appear |
 
-## Instalación
+## Installation
 
-1. Instala el controlador CL-Eye y verifica que **PS3Eye Camera** aparece como
-   dispositivo de video.
-2. Abre una consola en la carpeta del proyecto.
-3. Ejecuta:
+1. Install the CL-Eye driver and verify that **PS3Eye Camera** appears as a
+   video device.
+2. Open a console in the project folder.
+3. Run:
 
    ```bat
    build.cmd
    ```
 
-4. Ejecuta `install-camera.cmd` desde una consola con permisos de administrador.
-5. Ejecuta `run-camera.cmd`.
-6. Selecciona **PS3 Eye Virtual Camera** en la aplicación de cámara o videollamada.
+4. Run `install-camera.cmd` from a console with administrator permissions.
+5. Run `run-camera.cmd`.
+6. Select **PS3 Eye Virtual Camera** in your camera or video application.
 
-Para ejecutar el productor oculto en segundo plano, usa:
+To start the producer hidden in the background, run:
 
 ```bat
 run-camera-hidden.vbs
 ```
 
-## Ejecución normal
+## Normal operation
 
-`run-camera.cmd` inicia el productor y mantiene una consola disponible para ver
-errores y mensajes diagnósticos.
+`run-camera.cmd` starts the producer and keeps a console open so that errors and
+diagnostic messages remain visible.
 
-`run-camera-hidden.vbs` inicia el productor sin mostrar una ventana de consola.
+`run-camera-hidden.vbs` starts the producer without showing a console window.
 
-El icono de la bandeja representa el estado de captura:
+The tray icon represents the capture state:
 
-- Verde: el productor está recibiendo fotogramas de la PS3 Eye.
-- Rojo: se ha perdido la señal de captura.
-- Sin icono: el productor no está ejecutándose.
+- Green: the producer is receiving frames from the PS3 Eye.
+- Red: the capture signal has been lost.
+- No icon: the producer is not running.
 
-El estado verde significa que el productor recibe vídeo; no indica que una
-aplicación concreta haya abierto actualmente la cámara virtual.
+A green icon means that the producer is receiving video. It does not indicate
+that a particular application is currently using the virtual camera.
 
-Haz clic con el botón derecho en el icono y elige **Salir** para detener el
-productor.
+Right-click the tray icon and choose **Exit** to stop the producer.
 
-## Inicio automático
+## Automatic startup
 
-Para iniciar la cámara ocultamente al iniciar sesión:
+To start the camera hidden at sign-in:
 
 ```bat
 enable-startup.cmd
 ```
 
-Para eliminar el acceso directo de inicio:
+To remove the startup shortcut:
 
 ```bat
 disable-startup.cmd
 ```
 
-El inicio automático no instala ni registra la cámara. Debes ejecutar
-`install-camera.cmd` al menos una vez antes de activarlo.
+Automatic startup does not install or register the camera. Run
+`install-camera.cmd` at least once before enabling it.
 
-## Diagnóstico
+## Diagnostics
 
-### Enumerar dispositivos DirectShow
+### List DirectShow devices
 
 ```bat
 run-camera.cmd --list-devices
 ```
 
-Muestra los dispositivos de video registrados por DirectShow. Si no aparece
-`PS3Eye Camera`, revisa la instalación del controlador CL-Eye.
+This lists video devices registered through DirectShow. If `PS3Eye Camera` is
+missing, review the CL-Eye driver installation.
 
-### Ejecutar la prueba interna
+### Run the internal test
 
 ```bat
 run-camera.cmd --self-test
 ```
 
-Comprueba la conversión de píxeles y la orientación de los fotogramas sin
-depender de que otra aplicación abra la cámara.
+This checks pixel conversion and frame orientation without requiring another
+application to open the camera.
 
-### Si la cámara no aparece
+### If the camera does not appear
 
-1. Confirma que estás ejecutando Windows 11.
-2. Ejecuta `install-camera.cmd` como administrador.
-3. Ejecuta `build.cmd` de nuevo si cambió el código o la instalación.
-4. Comprueba que `PS3Eye Camera` aparece en `run-camera.cmd --list-devices`.
-5. Cierra aplicaciones que puedan tener abierta la PS3 Eye.
-6. Reinicia `run-camera.cmd`.
-7. Reinicia la aplicación cliente si no actualizó su lista de cámaras.
+1. Confirm that you are running Windows 11.
+2. Run `install-camera.cmd` as administrator.
+3. Run `build.cmd` again if the source code or installation changed.
+4. Check that `PS3Eye Camera` appears in `run-camera.cmd --list-devices`.
+5. Close applications that may have exclusive access to the PS3 Eye.
+6. Restart `run-camera.cmd`.
+7. Restart the client application if it did not refresh its camera list.
 
-### Si aparece el icono rojo
+### If the tray icon is red
 
-1. Comprueba que la PS3 Eye sigue conectada.
-2. Comprueba que ningún otro programa mantiene exclusivo el dispositivo.
-3. Desconecta y vuelve a conectar la cámara.
-4. Reinicia el productor.
+1. Confirm that the PS3 Eye remains connected.
+2. Check whether another program is exclusively holding the device.
+3. Disconnect and reconnect the camera.
+4. Restart the producer.
 
-### Si la imagen se congela o queda negra
+### If the image freezes or turns black
 
-- Detén el productor y ciérralo completamente.
-- Comprueba el estado de la aplicación cliente.
-- Cierra OBS, Teams, Zoom, navegadores y otras herramientas que podrían haber
-  abierto la cámara.
-- Reinicia `run-camera.cmd` y vuelve a seleccionar la cámara.
+- Stop and completely close the producer.
+- Check the state of the client application.
+- Close OBS, Teams, Zoom, browsers, and other tools that might have opened the
+  camera.
+- Restart `run-camera.cmd`, then select the camera again.
 
-## Desinstalación
+## Uninstallation
 
-Para detener el inicio automático:
+To disable automatic startup:
 
 ```bat
 disable-startup.cmd
 ```
 
-Para dejar de detener el productor, usa **Salir** en el icono de la bandeja.
+Use **Exit** on the tray icon to stop the producer.
 
-Para eliminar el registro de la fuente Media Foundation, ejecuta como
-administrador:
+To remove the Media Foundation source registration, run as administrator:
 
 ```bat
 uninstall-camera.cmd
 ```
 
-Esta operación no desinstala el controlador CL-Eye ni elimina el proyecto.
+This does not uninstall the CL-Eye driver or delete the project files.
 
-## Arquitectura
+## Architecture
 
 ```text
 PS3 Eye
-  -> filtro DirectShow CL-Eye (32 bits)
-  -> productor PS3EyeVirtualCamera
-  -> memoria compartida
-  -> host de cámara PS3EyeCameraHost (64 bits)
-  -> fuente Media Foundation NativeAOT (64 bits)
-  -> Windows y aplicaciones
+  -> 32-bit CL-Eye DirectShow filter
+  -> PS3EyeVirtualCamera producer
+  -> Shared memory
+  -> 64-bit PS3EyeCameraHost
+  -> 64-bit NativeAOT Media Foundation source
+  -> Windows and applications
 ```
 
-Los fotogramas se convierten y comparten mediante el protocolo ubicado en
-`src/Shared`.
+Frames are converted and shared using the protocol in `src/Shared`.
 
-## Limitaciones
+## Limitations
 
-- Es una cámara virtual de modo usuario, no un controlador UVC de nivel de
-  kernel.
-- La cámara no puede sustituir al dispositivo USB cuando el productor está
-  detenido.
-- El controlador CL-Eye original debe permanecer instalado.
-- Otra aplicación puede bloquear temporalmente el acceso al dispositivo.
-- El programa está diseñado para Windows 11; no se garantiza Windows 10.
-- La resolución, frecuencia y funciones disponibles dependen del filtro
-  CL-Eye y de la implementación de captura.
+- This is a user-mode virtual camera, not a kernel-level UVC driver.
+- The camera cannot replace the USB device when the producer is stopped.
+- The original CL-Eye driver must remain installed.
+- Another application may temporarily block access to the device.
+- The project is designed for Windows 11; Windows 10 is not guaranteed.
+- Resolution, frame rate, and available features depend on the CL-Eye filter
+  and capture implementation.
 
-## Distribución de las fuentes
+## Source layout
 
 ```text
-src/CameraHost/     Host COM de 64 bits
-src/MediaSource/    Fuente Media Foundation NativeAOT
-src/Producer/       Captura DirectShow y productor de 32 bits
-src/Shared/         Memoria compartida y conversión de fotogramas
+src/CameraHost/     64-bit COM host
+src/MediaSource/    NativeAOT Media Foundation source
+src/Producer/       DirectShow capture and 32-bit producer
+src/Shared/         Shared-memory protocol and frame conversion
 ```
 
-## Componentes incluidos
+## Included components
 
-La fuente Media Foundation y el protocolo de memoria compartida derivan de
+The Media Foundation source and shared-frame protocol are derived from
 [`bj-rn/VL.Video.VirtualCamera`](https://github.com/bj-rn/VL.Video.VirtualCamera),
-bajo licencia MIT. Los textos de copyright y licencia se conservan en
+licensed under MIT. Copyright and license text are preserved in
 `third_party/VL.Video.VirtualCamera/LICENSE`.
 
-Este proyecto usa su propio GUID COM, nombres de memoria compartida y nombre
-visible de cámara.
+This project uses its own COM class ID, shared-memory names, and visible camera
+name.
 
-El productor utiliza `DirectShowLib.Net` bajo LGPL-2.1; su licencia está en
+The capture producer uses `DirectShowLib.Net` under LGPL-2.1; its license is in
 `third_party/DirectShowLib.Net/LICENSE.txt`.
