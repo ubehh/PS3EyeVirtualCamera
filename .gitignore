@@ -1,0 +1,27 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# NativeAOT and build metadata
+*.cache
+*.d
+*.exp
+*.ilk
+*.lib
+*.log
+*.obj
+*.pdb
+*.rsp
+*.tlog
+
+# OS files
+Thumbs.db
+Desktop.ini
